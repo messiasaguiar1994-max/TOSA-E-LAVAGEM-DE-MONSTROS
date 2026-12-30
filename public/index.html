@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banho e Tosa de Monstro</title>
+<meta name="claude:search" content="Protótipo de jogo satisfatório para live, na vertical, em 3D. Num pet shop, uma bola de pelo gigante é tosada, tem os cravos espremidos, toma banho e tem a água sugada, até revelar que bicho estava ali embaixo. São seis monstros, cada um maior que o anterior. Tem streamer na bolinha e botões para testar cada efeito. Jogo de limpeza estilo ASMR.">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<link rel="icon" href="img/g_capivara.webp">
+<style>
+@font-face{font-family:'Lilita One';src:url(lib/lilita.woff2)}@font-face{font-family:Nunito;font-weight:200 1000;src:url(lib/nunito.woff2)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#24102b;font-family:Nunito,'Segoe UI',sans-serif;color:#fff}
+#palco{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#3b8f88}
+body.testes #palco{left:calc(50% - 130px)}
+#cena canvas{display:block;touch-action:none;cursor:crosshair}
+.hud{position:absolute;pointer-events:none;transition:opacity .6s}
+.sombra{text-shadow:0 calc(var(--u)*.35) 0 rgba(74,14,58,.95),0 0 calc(var(--u)*1.5) rgba(74,14,58,.6)}
+#topo{left:calc(var(--u)*4);top:calc(var(--u)*5);width:calc(var(--u)*57)}
+#topo h1{margin:0;font:400 calc(var(--u)*8.4)/.94 'Lilita One','Arial Black',sans-serif;color:#fff}
+#topo h1 span{color:#ffe14d}
+#barra{margin-top:calc(var(--u)*2.2);height:calc(var(--u)*6);border-radius:99px;background:rgba(74,14,58,.78);border:calc(var(--u)*.5) solid #fff;position:relative;overflow:hidden}
+#cheio{position:absolute;inset:0;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(#ff9ac4,#ff3f86)}
+#pct{position:absolute;inset:0;display:grid;place-items:center;font:400 calc(var(--u)*3.7)/1 'Lilita One',sans-serif}
+#passos{display:grid;grid-template-columns:1fr 1.22fr 1fr 1fr;gap:calc(var(--u)*.8);margin-top:calc(var(--u)*1.2)}
+#passos div{height:calc(var(--u)*4.9);border-radius:99px;display:grid;place-items:center;background:rgba(74,14,58,.6);color:rgba(255,255,255,.66);transition:.4s}
+#passos b{font:400 calc(var(--u)*2.8)/1 'Lilita One',sans-serif}
+#passos .foi{background:#1fa88f;color:#fff}#passos .agora{background:#ffe14d;color:#5b0f45}
+#achados{left:calc(var(--u)*4);top:calc(var(--u)*37.6);width:calc(var(--u)*57);display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*1)}
+#achados div{height:calc(var(--u)*8.5);border-radius:calc(var(--u)*2.4);background:rgba(74,14,58,.6);display:grid;place-items:center;font:400 calc(var(--u)*5.2)/1 'Lilita One',sans-serif;color:rgba(255,255,255,.55);overflow:hidden}
+#achados img{width:100%;height:100%;object-fit:cover}
+#achados .sim{border:calc(var(--u)*.6) solid #ffe14d;box-shadow:0 0 calc(var(--u)*2.4) rgba(255,225,77,.7)}
+#achados .novo{animation:pula .7s cubic-bezier(.2,1.8,.4,1)}@keyframes pula{from{transform:scale(2.4)}}
+#nomes{right:calc(var(--u)*3);width:calc(var(--u)*33);top:calc(var(--u)*42.4);text-align:center;font-size:calc(var(--u)*2.6);font-weight:900;line-height:1.1}
+#menu{left:calc(var(--u)*3);right:calc(var(--u)*3);top:calc(var(--u)*48);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1)}
+#menu div{display:flex;align-items:center;gap:calc(var(--u)*.7);height:calc(var(--u)*7.8);padding:0 calc(var(--u)*.7);border-radius:calc(var(--u)*2.4);background:rgba(9,84,92,.68)}#menu .suja{background:rgba(102,52,14,.76)}
+#menu img{flex:none;width:calc(var(--u)*6.2);height:calc(var(--u)*6.2);object-fit:contain}
+#menu p{margin:0;font-size:calc(var(--u)*2.05);font-weight:900;line-height:1.05;white-space:nowrap}#menu b{display:block;font:400 calc(var(--u)*2.8)/1.1 'Lilita One',sans-serif;color:#9dffe9}#menu .suja b{color:#ffc07a}
+.foto{flex:none;border-radius:50%;display:grid;place-items:center;font-family:'Lilita One',sans-serif;color:#fff;background-size:cover}
+#coment{right:calc(var(--u)*3);top:calc(var(--u)*67.6);max-width:calc(var(--u)*47);display:flex;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*.7) calc(var(--u)*2.6) calc(var(--u)*.7) calc(var(--u)*.7);border-radius:calc(var(--u)*5);background:rgba(255,255,255,.95);color:#4a0e3a;opacity:0;transform:translateY(-8px);transition:.3s;font-size:calc(var(--u)*2.9);font-weight:800;line-height:1.12}
+#coment.on{opacity:1;transform:none}#coment .foto{width:calc(var(--u)*7);height:calc(var(--u)*7);font-size:calc(var(--u)*3.8)}
+#quem{left:calc(var(--u)*3.5);top:calc(var(--u)*66.6);display:flex;align-items:center;gap:calc(var(--u)*1.5);transform:translateX(-140%);transition:transform .45s cubic-bezier(.2,1.3,.4,1),opacity .6s}
+#quem.on{transform:none}#quem .foto{width:calc(var(--u)*13);height:calc(var(--u)*13);font-size:calc(var(--u)*7);border:calc(var(--u)*.8) solid #ffe14d;box-shadow:0 calc(var(--u)*.6) calc(var(--u)*2) rgba(0,0,0,.35)}
+#quem.suja .foto{border-color:#8a4b1f}#quem b{display:block;font:400 calc(var(--u)*4.4)/1.05 'Lilita One',sans-serif;max-width:calc(var(--u)*30);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#quem .l{display:flex;align-items:center;gap:calc(var(--u)*.8)}#quem i{display:flex;align-items:center;font:400 calc(var(--u)*3.8)/1 'Lilita One',sans-serif;color:#ffe14d}#quem i img{width:calc(var(--u)*6);height:calc(var(--u)*6);object-fit:contain}
+#quem u{text-decoration:none;font:400 calc(var(--u)*4.6)/1 'Lilita One',sans-serif;color:#9dffe9;white-space:nowrap}#quem.suja u{color:#ffb35c}
+#ferr{left:50%;bottom:calc(var(--u)*3);width:calc(var(--u)*44);margin-left:calc(var(--u)*-22);text-align:center;opacity:0}#ferr.on{opacity:1}#ferr b{font:400 calc(var(--u)*4.4)/1.3 'Lilita One',sans-serif;color:#ffe14d}#ferr div{height:calc(var(--u)*1.8);border-radius:99px;background:rgba(74,14,58,.8);overflow:hidden}#ferr i{display:block;height:100%;background:#ffe14d;transform-origin:0 0}
+#achou{left:0;right:0;top:calc(var(--u)*46.8);text-align:center;opacity:0;transform:scale(.6);transition:.5s cubic-bezier(.2,1.6,.4,1)}#achou.on{opacity:1;transform:none}
+#achou b{display:block;font:400 calc(var(--u)*11.4)/1 'Lilita One',sans-serif;color:#ffe14d}#achou span{font:400 calc(var(--u)*5.8)/1.1 'Lilita One',sans-serif}
+.cine .some{opacity:0!important}
+#streamer{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*4);width:calc(var(--u)*32);height:calc(var(--u)*32);border-radius:50%;overflow:hidden;background:#120b2a;border:calc(var(--u)*.9) solid #fff;box-shadow:0 calc(var(--u)*.6) calc(var(--u)*2) rgba(0,0,0,.35);pointer-events:none}
+#st-palco{position:absolute;inset:0;transform-origin:50% 62%}#st-corpo,#st-cabeca,#st-boca{position:absolute;inset:0;background:0 0/100% 100% no-repeat}#st-corpo{transform-origin:50% 100%}
+#st-cabeca{transform-origin:50% 80%;-webkit-mask-image:radial-gradient(ellipse 44% 52% at 50% 42%,#000 76%,transparent 100%);mask-image:radial-gradient(ellipse 44% 52% at 50% 42%,#000 76%,transparent 100%)}
+#st-boca{transform-origin:50% 60%;-webkit-mask-image:radial-gradient(ellipse 25% 15% at 50% 74%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 25% 15% at 50% 74%,#000 55%,transparent 100%)}
+#st-nome{position:absolute;right:calc(var(--u)*3);width:calc(var(--u)*32);top:calc(var(--u)*36.8);justify-content:center;font:400 calc(var(--u)*4.4)/1 'Lilita One',sans-serif;pointer-events:none}
+#lente{position:absolute;inset:0;pointer-events:none;overflow:hidden}.piora{animation:piora .45s 6 alternate}@keyframes piora{to{border-color:#ff7a3c;box-shadow:0 0 calc(var(--u)*3) #ff7a3c}}
+#clarao{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#inicio{position:fixed;inset:0;display:grid;place-items:center;background:rgba(36,16,43,.6);text-align:center;padding:20px;z-index:9}
+button{font:800 15px Nunito,sans-serif;border:0;border-radius:14px;padding:10px 12px;min-height:44px;cursor:pointer;background:#51265c;color:#fff}button:hover{background:#6b3478}button:focus-visible{outline:3px solid #ffe14d;outline-offset:2px}button:disabled{opacity:.6}
+#inicio button{font:400 28px 'Lilita One',sans-serif;background:#ff3f86;padding:16px 38px;border-radius:99px}#inicio p{max-width:300px;margin:14px auto 0;font-size:15px}
+#painel{position:fixed;right:0;top:0;bottom:0;width:260px;padding:16px;overflow:auto;background:#331640;display:none}body.testes #painel{display:block}#painel h2{font:400 18px 'Lilita One',sans-serif;margin:16px 0 8px}#painel h2:first-child{margin-top:0}
+#painel .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#painel button{display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;line-height:1.1}#painel button img{width:28px;height:28px;object-fit:contain}#painel .l{grid-column:1/-1;justify-content:center}#painel p{font-size:13px;line-height:1.45;color:#e2c8ea}
+#aviso{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9;background:rgba(36,16,43,.85);padding:6px 14px;border-radius:99px;font-size:13px;font-weight:800;max-width:92vw;transition:opacity .8s}#aviso.fim{opacity:0}
+#abre{position:fixed;right:10px;bottom:10px;z-index:8}@media(min-width:761px){body.testes #abre{right:auto;left:10px}}
+@media(max-width:760px){body.testes #palco{left:50%}#painel{top:auto;left:0;width:auto;max-height:46vh;border-radius:18px 18px 0 0;padding-bottom:64px}#painel .g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div id="palco">
+  <div id="cena"></div><div id="lente"></div><div id="clarao"></div>
+  <div id="topo" class="hud some"><h1 class="sombra">Banho e Tosa<br><span>de Monstro</span></h1><div id="barra"><div id="cheio"></div><div id="pct" class="sombra"></div></div><div id="passos"></div></div>
+  <div id="menu" class="hud some"></div>
+  <div id="achados" class="hud"></div><div id="nomes" class="hud sombra">0 de 6 descobertos</div>
+  <div id="coment" class="hud"><div class="foto"></div><div class="t"></div></div>
+  <div id="quem" class="hud some"><div class="foto"></div><div class="sombra"><b></b><div class="l"><i></i><u></u></div></div></div>
+  <div id="ferr" class="hud some"><b class="sombra"></b><div><i></i></div></div>
+  <div id="achou" class="hud sombra"><b>Filhote de dragão</b><span>encontrado!</span></div>
+  <div id="streamer"><div id="st-palco"><div id="st-corpo"></div><div id="st-cabeca"><div id="st-boca"></div></div></div></div><div id="st-nome" class="sombra">Chico</div>
+</div>
+<div id="painel">
+  <h2>Limpa</h2><div class="g" id="p-limpa"></div>
+  <h2>Suja</h2><div class="g" id="p-suja"></div>
+  <h2>Ir para o monstro</h2><div class="g" id="p-monstro"></div>
+  <h2>Pular para a etapa</h2><div class="g" id="p-etapa"></div>
+  <h2>Chat</h2><div class="g"><button data-c="tep">50 tep tep</button><button data-c="coment">Comentário</button></div>
+  <h2>Controle</h2><div class="g"><button data-c="piloto" class="l" id="b-piloto">Piloto: ligado (P)</button><button data-c="vel" class="l">Velocidade normal</button><button data-c="fim" class="l">Pular para a revelação</button></div>
+  <p>Segure o mouse em cima do monstro para você mesmo usar a ferramenta. Este painel é só do teste e não aparece na live.</p>
+</div>
+<button id="abre">Botões de teste</button>
+<div id="inicio"><div><button id="comecar" disabled>Carregando…</button><p>Ligue o som: metade da graça está nos barulhinhos.</p></div></div>
+<script type="module" src="jogo.js"></script>
+<script type="module" src="live.js"></script>
+</body>
+</html>
