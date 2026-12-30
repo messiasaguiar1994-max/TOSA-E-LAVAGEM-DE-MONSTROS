@@ -39,7 +39,7 @@ async function poeMonstro(i) {
 await poeMonstro(0); $('#comecar').textContent = 'Começar'; $('#comecar').disabled = false;
 
 // ---------- estado
-let estado = 'inicio', etapa = 'tosa', aspira = 1, orc = 0, piloto = true, vel = 1, tj = 0, achou = false, pressao = 0, treme = 0, marcos = {}, vistos = {}, tEtapa = 0, trabalhando = 0;
+let estado = 'inicio', etapa = 'tosa', aspira = 1, orc = 0, piloto = new URLSearchParams(location.search).get('piloto') !== '0', vel = 1, tj = 0, achou = false, pressao = 0, treme = 0, marcos = {}, vistos = {}, tEtapa = 0, trabalhando = 0;
 const alvo = { x: 0, y: .4, ok: 0 }, mao = new THREE.Vector3(1.5, .6, 2), mouse = { on: 0, x: 0, y: 1 };
 const sobra = () => COTA.tosa * b.sP + COTA.espremer * b.sB + COTA.banho * b.sS + COTA.sugar * aspira, prog = () => 1 - sobra() / TOTAL;
 // tira as sobrinhas das etapas que já passaram (senão a fase nunca chega a zero)
@@ -230,7 +230,7 @@ rend.shadowMap.needsUpdate = true; zeraAlbum(); mudaEtapa('tosa', 1); requestAni
 
 // ---------- botões
 const pes = ['Bia', 'João', 'Neide', 'Caio', 'Ana', 'Zé Filho', 'Luana', 'Dudu']; for (const [k, T] of Object.entries(TIPOS)) for (const q of k === 'tiktok' ? [1, 5] : [1]) { const o = document.createElement('button'), im = new Image(); im.src = `img/g_${k}.webp`; im.alt = ''; o.append(im, T.nome + (q > 1 ? ` ${q}x` : '')); o.onclick = () => presente({ tipo: k, nome: pes[Math.random() * 8 | 0], qtd: q }); $(T.suja ? '#p-suja' : '#p-limpa').append(o); }
-function poePiloto() { piloto = !piloto; $('#b-piloto').textContent = `Piloto: ${piloto ? 'ligado' : 'desligado'} (P)`; trocaAlvo = 0; } let iC = 0;
+const mostraPiloto = () => { $('#b-piloto').textContent = `Piloto: ${piloto ? 'ligado' : 'desligado'} (P)`; }; function poePiloto() { piloto = !piloto; mostraPiloto(); trocaAlvo = 0; alvo.ok = 0; } mostraPiloto(); let iC = 0;
 export function vaiPara(n) { if (estado !== 'limpa') return; const i = ETAPAS.indexOf(n); b.vivo.fill(0); for (let k = 0; k < b.nT; k++) b.vivo[k * 2] = b.alvoP[k] = i ? 0 : 1; b.bol.forEach(o => { o.v = i > 1 ? 0 : 1; }); b.suj.fill(i > 2 ? 0 : 1); b.aSuj.needsUpdate = true; b.aVivo.needsUpdate = true; aspira = 1; b.U.uMolha.value = i > 2 ? 1 : 0; b.soma(); if (i) for (const k in IDX) vistos[k] = 1; if (n === etapa) mudaEtapa(n, 1); }
 MONSTROS.forEach((M, i) => { const o = document.createElement('button'); o.textContent = `Monstro ${i + 1}`; o.onclick = () => { if (estado === 'limpa' || estado === 'revela') { if (at) fecha(); fila.length = 0; recomeca(i); } }; $('#p-monstro').append(o); });
 for (const k of ETAPAS) { const o = document.createElement('button'); o.textContent = NOMES[k]; o.onclick = () => vaiPara(k); $('#p-etapa').append(o); }
