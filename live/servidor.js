@@ -3,7 +3,7 @@ import { randomUUID } from 'crypto';
 import { TikTokLiveConnection, WebcastEvent, ControlEvent } from 'tiktok-live-connector';
 import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 import * as R from './regras.js';
-import { PERSONA, PRONTAS, OI, RECUSAS } from './textos.js';
+import { PERSONA, PRONTAS, OI, RECUSAS, LUGA, perguntaDoLuga } from './textos.js';
 
 const E = process.env, CHAVES = [E.OPENAI_API_KEY, E.OPENAI_API_KEY_2, E.OPENAI_API_KEY_3].join(',').split(/[\s,;]+/).filter(Boolean), MODELO = E.OPENAI_MODEL || 'gpt-4o-mini';
 const FISH = E.FISH_API_KEY || '', FISH_MODEL = E.FISH_MODEL || 's2.1-pro-free', VOZ = (E.STREAMER_VOICE_ID || '').trim(), EULER = E.EULER_API_KEY || '';
@@ -54,6 +54,7 @@ export function montaLive({ app, io }) {
   async function responde(it) {
     const n = it.fala, t = it.texto; if (R.RE_CUIDADO.test(t)) return { t: `${n}, agora falando sério: você importa, viu? Procura alguém de confiança ou liga pro CVV, no 188. É de graça, a qualquer hora. Se cuida.` };
     const serio = R.RE_SERIO.test(t), fe = R.RE_FE.test(t), rec = R.RE_POLITICA.test(t) ? 'politica' : R.RE_AMEACA.test(t) ? 'ameaca' : R.RE_PROVOCA.test(t) ? 'provoca' : R.RE_SEXO.test(t) ? 'sexo' : R.RE_SALVE.test(t) && !serio ? 'salve' : R.RE_REPETE.test(t) ? 'repete' : ''; if (rec) return { t: tira('r' + rec, RECUSAS[rec])(n), esconde: !['salve', 'repete'].includes(rec) };
+    if (!serio && !fe && perguntaDoLuga(t)) return { t: tira('luga', LUGA)(n) };
     const ia = await chamaIA(`Comentário de ${n}: "${t.replace(/"/g, "'")}"\n(Agora você está ${ETAPA[jogo.etapa] || 'mostrando o monstro'}; ${Number(jogo.pct) || 0}% do serviço feito.${jogo.estado === 'revela' ? ` O bicho acabou de ser revelado: ${jogo.nome}!` : ' O bicho ainda é um mistério.'})${fe ? '\n(Fala de fé: responda com respeito, sem piada.)' : ''}${serio ? '\n(Assunto sério: responda com carinho, sem piada.)' : ''}${recentes.length ? '\nNão comece igual a: ' + recentes.join(' | ') : ''}`);
     if (ia) { const f = filtra(ia, n); recentes.push(f.slice(0, 60)); if (recentes.length > 5) recentes.shift(); return { t: f }; } if (serio) return { t: `${n}, um abraço bem apertado pra você, viu? Tamo junto aqui.` }; const oi = /\b(oi|ol[áa]|opa|eae|e a[ií]|bom dia|boa tarde|boa noite)\b/i.test(t); return { t: tira(oi ? 'oi' : 'pr', oi ? OI : PRONTAS)(n) };
   }
