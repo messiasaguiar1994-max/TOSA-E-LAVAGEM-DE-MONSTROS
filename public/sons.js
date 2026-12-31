@@ -8,9 +8,10 @@ export function liga() {
 }
 const vai = (n, v, f, ff) => { const k = c.currentTime, L = lig[n]; L.g.gain.setTargetAtTime(v, k, .05); if (f) L.o.frequency.setTargetAtTime(f, k, .04); if (ff) L.fl.frequency.setTargetAtTime(ff, k, .05); };
 // som contínuo da ferramenta. f = força do trabalho agora (0 a 1): a máquina "engasga" quando corta pelo grosso
+const MAQ = .4; // volume da máquina de tosa (1 = original)
 export function motor(tipo, f = 0, t = 0) {
   if (!c) return; const T = tipo === 'tosa', B = tipo === 'banho', A = tipo === 'sugar', w = .85 + .15 * Math.sin(t * 11) * Math.sin(t * 6.1);
-  vai('zum', T ? .075 + f * .03 : 0, 122 - f * 24 + Math.sin(t * 21) * 2 * f, 800 + f * 900); vai('zum2', T ? .07 : 0, 61 - f * 12); vai('corte', T ? f * .2 * w : 0, 0, 2600 + 1700 * (.5 + .5 * Math.sin(t * 17)));
+  vai('zum', T ? MAQ * (.075 + f * .03) : 0, 122 - f * 24 + Math.sin(t * 21) * 2 * f, 800 + f * 900); vai('zum2', T ? MAQ * .07 : 0, 61 - f * 12); vai('corte', T ? MAQ * f * .2 * w : 0, 0, 2600 + 1700 * (.5 + .5 * Math.sin(t * 17)));
   vai('agua', B ? .09 * w : 0); vai('bate', B ? (.12 + f * .24) * w : 0, 0, 520 + f * 420); vai('asp', A ? .035 : 0, 172 + f * 40); vai('puxa', A ? .2 + f * .16 : 0, 0, 950 + f * 900 + Math.sin(t * 8) * 160); vai('gorgo', A ? f * .5 * (.5 + .5 * Math.sin(t * 23) * Math.sin(t * 7)) : 0, 0, 260 + 260 * Math.abs(Math.sin(t * 9)));
 }
 const env = (g, v, a, d, t = c.currentTime) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
